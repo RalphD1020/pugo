@@ -2,7 +2,8 @@
  * Pugo — global tokens and semantic component styles (the website's one
  * stylesheet).
  *
- * Construction paper on an eggshell canvas: golden-orange mechanism fills,
+ * Interim gateway styling (the game's own art is the miniature-toy world in
+ * docs/concepts/ux.md). Paper on an eggshell canvas: golden-orange mechanism fills,
  * muted teal purposeful accents, charcoal ink edges, and a restrained offset
  * "cut" beneath paper cards and buttons. No gradients, blur shadows, metal or
  * texture. Tailwind provides the engine; JSX uses semantic class names, not

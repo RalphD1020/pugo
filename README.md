@@ -1,6 +1,6 @@
 # Pugo
 
-A cozy machine builder for the browser (Godot) with a Next.js gateway site. Arrange paper-cut pieces on a grid, connect them, and watch a little egg or marble set your machine in motion.
+A cozy machine builder for the browser (Godot) with a Next.js gateway site. Arrange little toy-like pieces on a grid, connect them, and watch a little egg or marble set your machine in motion.
 
 ## Authority
 
@@ -37,7 +37,9 @@ apps/web                gateway site; serves the staged export at /play         
 
 - One deterministic simulation (the portable C++20 core in `core/`, built for native and Wasm with identical digests, DET-001) owns every outcome; Godot presents committed state and never decides gameplay.
 - Machine time is simulated ticks only. The host clock never enters machine logic.
-- One construction-paper palette across game and site, tested for contrast ([docs/concepts/ux.md](./docs/concepts/ux.md)).
+- Soft miniature-toy game art; one palette across game and site, tested for contrast ([docs/concepts/ux.md](./docs/concepts/ux.md)).
+- Build order: game functionality, then lessons one at a time, then hosted services. Hosted services stay stubbed until the local end-to-end gate passes.
+- One game, one account, one simulation core, one Project format. A Pugo account and its creations belong to Pugo, not to whichever store distributes the game.
 
 ## Priority order
 

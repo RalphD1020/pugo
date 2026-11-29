@@ -68,7 +68,7 @@ The only authored raster illustrations are the Pugo, egg and marble sprites regi
 
 ### UX-001
 
-One construction-paper palette is shared by the game (`PugoPalette`) and the site (`apps/web/src/app/globals.css`): eggshell canvas, golden-orange mechanism, teal protection, charcoal ink. Text pairs reach 4.5:1 and essential boundaries 3:1; color never carries meaning alone; primary touch targets are at least 44×44 CSS px; titles are sentence case. Enforced by `apps/web/src/app/theme.test.ts` and `game/tests/presentation/test_palette.gd`.
+One palette is shared by the game (`PugoPalette`) and the site (`apps/web/src/app/globals.css`): eggshell canvas, golden-orange mechanism, teal protection, charcoal ink. In the game world teal marks padded contact surfaces only. Text pairs reach 4.5:1 and essential boundaries 3:1; color never carries meaning alone; primary touch targets are at least 44×44 CSS px; titles are sentence case. Enforced by `apps/web/src/app/theme.test.ts` and `game/tests/presentation/test_palette.gd`.
 
 ## Quality
 

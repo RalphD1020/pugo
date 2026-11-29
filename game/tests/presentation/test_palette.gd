@@ -1,6 +1,6 @@
 extends TestCase
 
-## The game palette is the UX specification's construction-paper palette.
+## The game palette is the UX specification's shared palette.
 ##
 ## See also: /docs/concepts/ux.md
 

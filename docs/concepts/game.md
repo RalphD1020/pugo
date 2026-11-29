@@ -25,7 +25,7 @@ Pugo is a cozy interactive desktop machine builder: a side-on 2D grid box of rec
 - Machine time is simulated ticks only; the host clock never enters machine logic.
 - One deterministic simulation; Godot presents committed state and never decides outcomes.
 - An egg can crack. That fails a journey, not the run: the egg is replaced and the rest of the machine keeps going.
-- Only three authored illustrations exist: Pugo, the egg and the marble (ART-001). Everything else is procedural paper-cut geometry.
+- Only three authored illustrations exist: Pugo, the egg and the marble (ART-001). Everything else is procedural miniature-toy geometry ([UX](./ux.md#game-art-direction)).
 - First release (MVP-0): free, itch.io browser build, desktop and mobile browsers both mandatory. No login wall, tutorial wall or payment.
 
 ## Starter Devices (MVP-0 slice)

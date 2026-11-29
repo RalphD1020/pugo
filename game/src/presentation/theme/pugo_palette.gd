@@ -1,10 +1,10 @@
 class_name PugoPalette
 extends RefCounted
 
-## Construction-paper palette shared by the game and the website
+## Palette shared by the game and the website
 ## (`apps/web/src/app/globals.css`, held in step by `theme.test.ts`).
-## Eggshell canvas, golden-orange mechanisms, muted teal protection and
-## accents, charcoal ink edges. Color never carries meaning alone.
+## Eggshell canvas, golden-orange mechanisms, teal for padded surfaces only,
+## charcoal ink edges. Color never carries meaning alone.
 ##
 ## See also: /docs/concepts/ux.md
 
