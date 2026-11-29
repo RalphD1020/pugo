@@ -1,8 +1,7 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-/node_modules
-/.pnp
+node_modules
+.pnpm-store
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,39 +9,88 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# generated artifacts (never source)
+dist/
+# the Godot Web export staged for /play; the canonical copy is dist/game/web/
+apps/web/public/game/
+.next
+out
+build
+.turbo
+.swc
+.cache
+.eslintcache
+*.tsbuildinfo
+next-env.d.ts
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# local env files
-.env*.local
+# environment
 .env
+.env*.local
 
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# reports
+.reports/
 
-# cache
-.cache
-.eslintcache
-.turbo
-.swc
+# testing
+coverage
+playwright-report
+test-results
+playwright/.cache
+/blob-report/
+e2e/.results/
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+
+# os
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+*.swp
+*.swo
+*~
+.idea
+.vscode/settings.json
+.vscode/launch.json
+
+# cursor
+.cursor/
+
+# secrets
+*.pem
+
+# project-specific
+.scratch
+.impl
+
+# auto-generated agent files (next dev regenerates these)
+**/CLAUDE.md
+apps/web/AGENTS.md
+
+# packaged artifacts
+tmp/
+*.tgz
+
+# C++ core build trees (CMake presets write core/build/<preset>/)
+core/build/
+
+# Godot generated / import cache
+game/.godot/
+**/.godot/export_credentials.cfg
+.import/
+.nomedia
+export.cfg
+*.translation
+
+# Mono/C# artifacts if they appear accidentally
+game/.mono/
+mono_crash.*.json
+*.tmp

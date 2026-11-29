@@ -1,0 +1,10 @@
+{
+  "suites": [
+    { "name": "SPRITES", "path": "res://tests/presentation/test_sprites.gd" },
+    { "name": "PALETTE", "path": "res://tests/presentation/test_palette.gd" },
+    {
+      "name": "MAIN-SCENE",
+      "path": "res://tests/presentation/test_main_scene.gd"
+    }
+  ]
+}

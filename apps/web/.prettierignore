@@ -1,0 +1,9 @@
+node_modules
+.next
+coverage
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# Godot Web export staged for /play (engine output, not our source)
+public/game/

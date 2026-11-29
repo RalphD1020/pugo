@@ -1,0 +1,39 @@
+# Tooling and command contract
+
+See also: [monorepo](../architecture/monorepo.md), [testing](./testing.md), [local development](../guides/local-dev.md)
+
+All commands run from the repository root. `lint` is static policy, `typecheck` is parse/load, `test` is behavior, `build` is artifacts.
+
+| Command                        | Contract                                                                                                                                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`                    | Turbo: ESLint (web, zero warnings) + `core/scripts/lint.mjs` (CORE-001 purity) + `clang-tidy` (all check families, warnings as errors) + `game/scripts/lint.mjs` (renderer, preset, warnings, ART-001, test truth). Never compiles or runs Godot import |
+| `pnpm typecheck`               | Turbo: `tsc --noEmit` + C++ compile (`native` preset) + Godot import and load of every script (`game/tools/check_scripts.gd`)                                                                                                                           |
+| `pnpm test`                    | Turbo: web Vitest with 100% per-file coverage + manifest; core native + Wasm suites, DET-001 digest parity and 100% per-file `llvm-cov`; game headless harness + coverage manifest                                                                      |
+| `pnpm test:tooling`            | Turbo: real Godot fail fixtures prove a failing or erroring run cannot pass; the C++ coverage gate refuses every incomplete report shape                                                                                                                |
+| `pnpm format` / `format:check` | Prettier (Godot and C++ files excluded) + `clang-format` for `core/`                                                                                                                                                                                    |
+| `pnpm docs:check`              | No committed markdown cites local plans; docs headers carry `See also:`; every cited doc path, spec anchor, link and backticked repo path exists                                                                                                        |
+| `pnpm arch:check`              | Topology (MONO-001/002), root script shape, fail-closed staging, core and game script contracts                                                                                                                                                         |
+| `pnpm integrity:check`         | Merge markers, case conflicts, tracked files ≤ 500 KB                                                                                                                                                                                                   |
+| `pnpm security:check`          | Required `.gitignore` entries, no tracked env/PEM/key material                                                                                                                                                                                          |
+| `pnpm check`                   | Report runner: Godot version → C++ toolchain → import → lint → format → typecheck → docs → arch → integrity → security → tooling. No behavior suites. Writes `.reports/check/`                                                                          |
+| `pnpm build`                   | Report runner: Next.js production build. Writes `.reports/build/`                                                                                                                                                                                       |
+| `pnpm verify`                  | `check` then `test` then `build`. Writes `.reports/verify/`                                                                                                                                                                                             |
+| `pnpm game:import`             | Godot editor import scan (refreshes `game/.godot`, class cache, `.import` files)                                                                                                                                                                        |
+| `pnpm game:export:templates`   | Download and verify (SHA-512 + SHA-256) the official 4.7.2 single-thread Web templates                                                                                                                                                                  |
+| `pnpm game:export:web`         | Clean-room export to `dist/game/web/`; fails on any engine error or warning                                                                                                                                                                             |
+| `pnpm game:stage:web`          | Copy that export into `apps/web/public/game/` for `/play` (fails closed)                                                                                                                                                                                |
+| `pnpm dev` / `dev:web`         | Next.js on :3000 (+ Godot Web serve on :8060) / Next.js only                                                                                                                                                                                            |
+| `pnpm kill`                    | Free :3000, :3001, :8060                                                                                                                                                                                                                                |
+| `pnpm clean` / `reinstall`     | Remove generated output / also `node_modules`, then frozen install                                                                                                                                                                                      |
+
+Godot is resolved from `GODOT_BIN`, then `godot` on PATH (`scripts/godot-bin.mjs`). The C++ toolchain is resolved by `core/scripts/toolchain.mjs`: MSVC via `vswhere`, LLVM from `LLVM_ROOT` or PATH, CMake and Ninja from PATH, Emscripten from `EMSDK`; each fails closed with install instructions on a missing tool or version mismatch ([ADR 0001](../architecture/decisions/0001-toolchain.md)). Machine paths are never hardcoded. Every runner prints a machine-readable `PUGO_RESULT {…}` line.
+
+## Environment
+
+Turbo runs tasks in strict environment mode: only variables named in `turbo.json` (plus Turbo's built-in pass-through list) reach a task. Tool locations (`GODOT_BIN`, `EMSDK`, `LLVM_ROOT`) are in `globalEnv`. On Windows, programs launched from Python (such as pre-commit hooks) pass Command Prompt casing (`PROGRAMFILES(X86)`), and Turbo 2.11's built-in list only matches the mixed-case `ProgramFiles(x86)`, so `globalPassThroughEnv` adds the two uppercase forms the MSVC toolchain needs.
+
+A terminal opened before a tool was installed keeps its old environment. `scripts/persisted-env.mjs` fills in variables and PATH entries saved in the Windows registry since then, so the Godot and C++ resolvers behave as they would in a new terminal.
+
+## Pre-commit
+
+`.pre-commit-config.yaml` runs the same pnpm scripts as `pnpm check` (format, lint, typecheck, integrity, security) plus `detect-secrets` (against the audited `.secrets.baseline`; known false positives are digests and provenance hashes), `detect-private-key`, large-file, merge-conflict and case-conflict hooks. Install once with `pre-commit install`; run everything with `pnpm pre-commit`.

@@ -1,0 +1,26 @@
+node_modules
+pnpm-lock.yaml
+dist
+.next
+.turbo
+coverage
+**/coverage
+out
+*.tsbuildinfo
+.secrets.baseline
+next-env.d.ts
+
+# C++ core build trees (C++ sources are formatted by clang-format)
+core/build/
+
+# Godot source/config — formatted by Godot-specific tooling
+game/**/*.gd
+game/**/*.tscn
+game/**/*.tres
+game/**/*.res
+
+# Godot generated
+game/.godot/
+
+# Godot Web export staged for /play (engine output, not our source)
+apps/web/public/game/

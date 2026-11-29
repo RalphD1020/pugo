@@ -1,0 +1,19 @@
+{
+  "name": "@pugo/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "node ./scripts/core.mjs lint",
+    "format": "node ./scripts/core.mjs format",
+    "format:check": "node ./scripts/core.mjs format:check",
+    "typecheck": "node ./scripts/core.mjs typecheck",
+    "test": "node ./scripts/core.mjs test",
+    "test:coverage": "node ./scripts/core.mjs test:coverage",
+    "test:tooling": "node ./scripts/test-coverage-gate.mjs",
+    "check": "node ./scripts/core.mjs check",
+    "cpp:toolchain": "node ./scripts/core.mjs toolchain",
+    "cpp:policy": "node ./scripts/lint.mjs",
+    "cpp:tidy": "node ./scripts/core.mjs tidy"
+  }
+}

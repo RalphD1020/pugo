@@ -1,0 +1,16 @@
+{
+  "name": "Pugo",
+  "short_name": "Pugo",
+  "description": "A cozy machine builder for the browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e4",
+  "theme_color": "#f6f1e4",
+  "icons": [
+    {
+      "src": "/pugo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

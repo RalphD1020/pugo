@@ -1,0 +1,44 @@
+{
+  "rule": "ART-001: the only authored gameplay illustrations. Every other visual is procedural Godot geometry.",
+  "processing": "Source PNGs are transparent RGBA on a large canvas. Alpha below 16/255 (soft haze) cleared to transparent; trimmed to the silhouette; Pugo padded to a centred square; alpha edges fixed; Lanczos-resized so the longest side is 512 px, except the egg, which is resized to its exact physical 4:5 aspect (408 × 510). Payload textures span exactly their silhouette, so presentation maps physical size onto the full texture bounds.",
+  "sprites": [
+    {
+      "id": "pugo",
+      "role": "mascot / character; also the app and site icon",
+      "path": "res://assets/sprites/pugo/pugo.png",
+      "size": [512, 512],
+      "source": {
+        "file": "pugo.png",
+        "size": [1536, 1024],
+        "sha256": "ac03059db0d044553f4718316df994fbc78210a2bfc1e9bcc8bb9ef652527827",
+        "silhouette_rect": [367, 56, 775, 916]
+      }
+    },
+    {
+      "id": "egg",
+      "role": "primary payload (master egg)",
+      "path": "res://assets/sprites/egg/egg.png",
+      "size": [408, 510],
+      "physical_mm": [24, 30],
+      "note": "Silhouette (607 × 840, aspect 0.72) widened ~11% to the physics benchmark's exact 24 × 30 mm (4:5) so the texture maps 1:1 onto the simulated egg.",
+      "source": {
+        "file": "egg.png",
+        "size": [1448, 1086],
+        "sha256": "dd52264d2d2377b0a3998f603285cc3eefae61b91fd9e3626a4f78c10a2beaf2",
+        "silhouette_rect": [418, 145, 607, 840]
+      }
+    },
+    {
+      "id": "marble",
+      "role": "primary payload (marble)",
+      "path": "res://assets/sprites/marble/marble.png",
+      "size": [503, 512],
+      "source": {
+        "file": "marble.png",
+        "size": [1448, 1086],
+        "sha256": "4dcf5385a668fee7b266285aac5434d0a9de219626501b050b544003b6b1fadd",
+        "silhouette_rect": [319, 135, 802, 817]
+      }
+    }
+  ]
+}

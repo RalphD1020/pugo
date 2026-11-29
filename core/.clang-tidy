@@ -1,0 +1,33 @@
+# clang-tidy for @pugo/core: every check family on, warnings are errors.
+#
+# Disabled, with reasons:
+#   modernize-use-trailing-return-type
+#       Pure style preference; the codebase uses leading return types.
+#   readability-magic-numbers, cppcoreguidelines-avoid-magic-numbers
+#       Algorithm constants (SHA-256 rotations, FIPS 180-4 round constants)
+#       and test vector sizes read clearest as the literals the standards
+#       publish; named constants are used where a value carries meaning.
+#   cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+#   cppcoreguidelines-pro-bounds-constant-array-index
+#       Indexing is loop-bounded over fixed-size std::array; the suggested
+#       `.at()` adds throwing paths inside noexcept kernels and untestable
+#       branches under the 100% coverage gate. Bounds are proven by the loop
+#       structure and exercised by the exhaustive length tests.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-pro-bounds-constant-array-index
+WarningsAsErrors: "*"
+HeaderFilterRegex: "core[/\\\\](include|src|tests)[/\\\\]"
+FormatStyle: file
