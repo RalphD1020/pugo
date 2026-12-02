@@ -1,0 +1,37 @@
+{
+  "$comment": "Single source of the pinned toolchain (ADR 0001, ENG-TOOLCHAIN-001). Read by core/scripts/toolchain.mjs, scripts/godot-bin.mjs, scripts/ci-check.mjs and .github/actions/setup-toolchain. Digests come from each publisher's release metadata. MSVC is a toolset-family pin: any 14.52.x build is accepted, the exact build is recorded, and a changed build requires DET-001 parity evidence.",
+  "godot": {
+    "version": "4.7.2",
+    "windowsZipSha512": "83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993"
+  },
+  "llvm": {
+    "version": "23.1.6",
+    "windowsMsiSha256": "81f7eb520ca698eb2d5cd8bc4b8f24f7add9ed66ed40a6f722a6e6f060737c00"
+  },
+  "ninja": {
+    "version": "1.13.1",
+    "windowsZipSha256": "26a40fa8595694dec2fad4911e62d29e10525d2133c9a4230b66397774ae25bf"
+  },
+  "emscripten": {
+    "version": "4.0.20",
+    "emsdkCommit": "e4fe26ef59168ff44f4c23c466e497bf60b3411e"
+  },
+  "msvc": {
+    "visualStudioMajor": "18",
+    "toolset": "14.52",
+    "windowsSdk": "10.0.26100.0"
+  },
+  "gdcov": {
+    "$comment": "Provisional diagnostic GDScript coverage collector (closed-source patched Godot 4.7.0 + gdUnit4 Coverage trial). Not a qualified dependency; never enters game/ or production artifacts.",
+    "runnerVersion": "4.7.stable.custom_build.5b4e0cb0f",
+    "windowsRunnerZipSha256": "de7e77258c641c63c9ef37544a89406e6a19a102928ab399e4ee38f099cc73f7",
+    "linuxRunnerZipSha256": "6e6b942a19d03cf902386c414c63e7ae7611de6b5cde28ad449d0f6a30b49bb3",
+    "extensionVersion": "0.1.4",
+    "extensionZipSha256": "b1bb54b8707bc27f7f5941ba130e362e01412b003bf8589fe38796dc4849f89c"
+  },
+  "actionlint": {
+    "version": "1.7.12",
+    "windowsZipSha256": "6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9",
+    "linuxTarSha256": "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+  }
+}

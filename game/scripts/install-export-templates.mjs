@@ -15,16 +15,16 @@ import { spawnSync } from "node:child_process";
 import {
   EXPECTED_EXPORT_TEMPLATE_DIR,
   OFFICIAL_EXPORT_TEMPLATES_URL,
-  WEB_NOTHREADS_DEBUG_TEMPLATE,
-  WEB_NOTHREADS_RELEASE_TEMPLATE,
+  WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE,
+  WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE,
   assertOfficialExportTemplatesDigest,
   defaultExportTemplatesRoot,
   installedWebExportTemplates,
 } from "../../scripts/godot-bin.mjs";
 
 const NEEDED = [
-  `templates/${WEB_NOTHREADS_RELEASE_TEMPLATE}`,
-  `templates/${WEB_NOTHREADS_DEBUG_TEMPLATE}`,
+  `templates/${WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE}`,
+  `templates/${WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE}`,
   "templates/version.txt",
 ];
 
@@ -150,7 +150,7 @@ extractNeeded(tpz, destDir);
 if (!installedWebExportTemplates(destDir)) {
   rmSync(destDir, { recursive: true, force: true });
   fail(
-    `Official archive did not install ${WEB_NOTHREADS_RELEASE_TEMPLATE}, ${WEB_NOTHREADS_DEBUG_TEMPLATE}, and version.txt ${EXPECTED_EXPORT_TEMPLATE_DIR}`,
+    `Official archive did not install ${WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE}, ${WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE}, and version.txt ${EXPECTED_EXPORT_TEMPLATE_DIR}`,
   );
 }
 console.log(`Installed Web single-thread templates at ${destDir}`);

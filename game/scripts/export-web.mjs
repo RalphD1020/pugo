@@ -24,6 +24,7 @@ import {
   spawnGodot,
   webExportPresetProblems,
 } from "../../scripts/godot-bin.mjs";
+import { build as buildNative } from "./native.mjs";
 
 const GAME_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_ROOT = resolve(GAME_ROOT, "..");
@@ -36,6 +37,8 @@ const REQUIRED_ARTIFACTS = [
   "index.wasm",
   "index.pck",
   "index.js",
+  // The core bridge side module (game/pugo_native.gdextension web.release).
+  "pugo_native.web.template_release.wasm32.nothreads.wasm",
 ];
 
 function fail(message) {
@@ -80,6 +83,7 @@ try {
   const godot = assertGodotVersion(resolved);
   assertPreset();
   const templates = assertWebExportTemplates(resolved);
+  buildNative(["web-release"]);
   rmSync(ARTIFACT_DIR, { recursive: true, force: true });
   mkdirSync(ARTIFACT_DIR, { recursive: true });
   const result = spawnGodot(

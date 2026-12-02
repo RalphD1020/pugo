@@ -1,0 +1,60 @@
+# clang-tidy for the pugo_native GDExtension bridge: the core's check families
+# with a godot-cpp naming profile (ENG-STYLE-001). Registered methods are Godot
+# API, so classes are CamelCase and functions/methods snake_case; protected
+# engine hooks keep Godot's leading underscore (`_bind_methods`). godot-cpp is
+# included as a system header and is out of this profile's ownership.
+#
+# Not selected, with reasons (docs/reference/engineering.md, analyzer profiles):
+#   modernize-use-trailing-return-type: style preference contrary to Google.
+#   readability-magic-numbers, cppcoreguidelines-avoid-magic-numbers: packed
+#       stream strides and protocol constants are named where they carry
+#       meaning; the rest are the published layout.
+#   cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+#   cppcoreguidelines-pro-bounds-constant-array-index: loop-bounded indexing.
+#   modernize-use-auto, cppcoreguidelines-special-member-functions and the
+#       pointee half of misc-const-correctness (WarnPointersAsPointers):
+#       godot-cpp's mandatory GDCLASS macro expands a raw pointer cast and a
+#       copy-assignment operator into every registered class. That code is
+#       godot-cpp's, not ours; the core profile keeps all three checks.
+#   readability-trailing-comma: not a Google rule and it contradicts the
+#       authoritative Google clang-format layout, which does not add trailing
+#       commas to braced init lists or enums. clang-format owns layout; kept out
+#       of both profiles so the formatter and analyzer never disagree.
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  google-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -modernize-use-auto,
+  -cppcoreguidelines-special-member-functions,
+  -readability-trailing-comma
+WarningsAsErrors: "*"
+HeaderFilterRegex: "game[/\\\\]native[/\\\\]src[/\\\\]"
+FormatStyle: file
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.ProtectedMethodCase: lower_case
+  readability-identifier-naming.ProtectedMethodPrefix: "_"
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: "_"
+  readability-identifier-naming.ConstexprVariableCase: CamelCase
+  readability-identifier-naming.ConstexprVariablePrefix: "k"
+  misc-const-correctness.WarnPointersAsPointers: false

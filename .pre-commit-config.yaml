@@ -1,4 +1,4 @@
-# Keep in sync with `pnpm check` and `.github/workflows/ci.yml`.
+# Keep in sync with `pnpm check` and `.github/workflows/ci.yml` (lanes static, check, test).
 # Local hooks call the same pnpm scripts as CI so flags cannot drift.
 
 repos:

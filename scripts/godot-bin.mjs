@@ -13,14 +13,18 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { envValue, withPersistedEnv } from "./persisted-env.mjs";
+import { PINS } from "./toolchain-pins.mjs";
 
 // A terminal opened before Godot or GODOT_BIN was set up still resolves them.
 const ENV = withPersistedEnv();
 
-export const EXPECTED_GODOT_VERSION = "4.7.2.stable";
+export const EXPECTED_GODOT_VERSION = `${PINS.godot.version}.stable`;
 export const EXPECTED_EXPORT_TEMPLATE_DIR = "4.7.2.stable";
-export const WEB_NOTHREADS_RELEASE_TEMPLATE = "web_nothreads_release.zip";
-export const WEB_NOTHREADS_DEBUG_TEMPLATE = "web_nothreads_debug.zip";
+// GDExtension (the core bridge) needs the dynamic-linking single-thread variant.
+export const WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE =
+  "web_dlink_nothreads_release.zip";
+export const WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE =
+  "web_dlink_nothreads_debug.zip";
 export const OFFICIAL_EXPORT_TEMPLATES_URL =
   "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz";
 export const OFFICIAL_EXPORT_TEMPLATES_SHA512_SUMS_URL =
@@ -153,7 +157,7 @@ export function resolveExportTemplatesDir(resolved = resolveGodot()) {
   );
   candidates.push(portable);
   for (const dir of candidates) {
-    if (dir && existsSync(join(dir, WEB_NOTHREADS_RELEASE_TEMPLATE))) {
+    if (dir && existsSync(join(dir, WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE))) {
       return dir;
     }
   }
@@ -176,6 +180,11 @@ export function webExportPresetProblems(text) {
     /variant\/thread_support=true/.test(src)
   ) {
     problems.push("export_presets.cfg must keep variant/thread_support=false");
+  }
+  if (!/variant\/extensions_support=true/.test(src)) {
+    problems.push(
+      "export_presets.cfg must keep variant/extensions_support=true (the core bridge is a GDExtension)",
+    );
   }
   if (!/dedicated_server=false/.test(src)) {
     problems.push("export_presets.cfg must not export a dedicated server");
@@ -230,8 +239,9 @@ export function assertOfficialExportTemplatesDigest(tpzPath) {
 export function installedWebExportTemplates(dir) {
   if (!dir) return false;
   const versionPath = join(dir, "version.txt");
-  if (!existsSync(join(dir, WEB_NOTHREADS_RELEASE_TEMPLATE))) return false;
-  if (!existsSync(join(dir, WEB_NOTHREADS_DEBUG_TEMPLATE))) return false;
+  if (!existsSync(join(dir, WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE)))
+    return false;
+  if (!existsSync(join(dir, WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE))) return false;
   if (!existsSync(versionPath)) return false;
   return (
     readFileSync(versionPath, "utf8").trim() === EXPECTED_EXPORT_TEMPLATE_DIR
@@ -242,13 +252,13 @@ export function assertWebExportTemplates(resolved = resolveGodot()) {
   const dir = resolveExportTemplatesDir(resolved);
   if (!installedWebExportTemplates(dir)) {
     throw new Error(
-      `Godot ${EXPECTED_EXPORT_TEMPLATE_DIR} Web single-thread export templates are missing or not the official 4.7.2-stable release (${WEB_NOTHREADS_RELEASE_TEMPLATE} + ${WEB_NOTHREADS_DEBUG_TEMPLATE} + version.txt). Install with pnpm game:export:templates, then retry.`,
+      `Godot ${EXPECTED_EXPORT_TEMPLATE_DIR} Web single-thread dynamic-linking (GDExtension) export templates are missing or not the official 4.7.2-stable release (${WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE} + ${WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE} + version.txt). Install with pnpm game:export:templates, then retry.`,
     );
   }
   return {
     dir,
-    release: join(dir, WEB_NOTHREADS_RELEASE_TEMPLATE),
-    debug: join(dir, WEB_NOTHREADS_DEBUG_TEMPLATE),
+    release: join(dir, WEB_DLINK_NOTHREADS_RELEASE_TEMPLATE),
+    debug: join(dir, WEB_DLINK_NOTHREADS_DEBUG_TEMPLATE),
     version: EXPECTED_EXPORT_TEMPLATE_DIR,
   };
 }

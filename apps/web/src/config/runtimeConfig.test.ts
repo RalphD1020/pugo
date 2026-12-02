@@ -120,13 +120,13 @@ describe("the hosting contract in next.config.ts", () => {
   const source = readFileSync("./next.config.ts", "utf-8");
 
   async function headerValue(
-    source_: string,
+    routeSource: string,
     key: string,
   ): Promise<string | undefined> {
     const config = (await import("../../next.config")).default;
     const groups = (await config.headers?.()) ?? [];
     return groups
-      .find((group) => group.source === source_)
+      .find((group) => group.source === routeSource)
       ?.headers.find((header) => header.key === key)?.value;
   }
 

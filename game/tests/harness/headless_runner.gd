@@ -57,7 +57,17 @@ func run() -> int:
 			Node.print_orphan_nodes()
 		assertions += suite.assertion_count
 		if suite.failures.is_empty():
-			print("PASS  %s (%d cases, %d assertions, %.1f s)" % [suite.suite_name, suite.case_count, suite.assertion_count, float(elapsed) / 1000.0])
+			print(
+				(
+					"PASS  %s (%d cases, %d assertions, %.1f s)"
+					% [
+						suite.suite_name,
+						suite.case_count,
+						suite.assertion_count,
+						float(elapsed) / 1000.0
+					]
+				)
+			)
 			passed += 1
 		else:
 			print("FAIL  %s" % suite.suite_name)
@@ -70,11 +80,15 @@ func run() -> int:
 		return 1
 	var status := "FAIL" if failed > 0 else "PASS"
 	print("%d passed, %d failed, %d assertions" % [passed, failed, assertions])
-	_print_result(status, "TEST_FAILURE" if failed > 0 else "", passed, failed, executed, assertions)
+	_print_result(
+		status, "TEST_FAILURE" if failed > 0 else "", passed, failed, executed, assertions
+	)
 	return 1 if failed > 0 else 0
 
 
-func _print_result(status: String, category: String, passed: int, failed: int, suites: int, assertions: int) -> void:
+func _print_result(
+	status: String, category: String, passed: int, failed: int, suites: int, assertions: int
+) -> void:
 	var result := {
 		"kind": "godot-test",
 		"status": status,

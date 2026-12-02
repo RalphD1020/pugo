@@ -7,6 +7,10 @@ extends SceneTree
 func _initialize() -> void:
 	print("FAIL  TOOL-FIXTURE-001")
 	print(
-		'PUGO_RESULT {"kind":"godot-test","status":"FAIL","failure_category":"TEST_FAILURE","passed":0,"failed":1,"suites":1,"assertions":1,"errors":1}'
+		(
+			'PUGO_RESULT {"kind":"godot-test","status":"FAIL",'
+			+ '"failure_category":"TEST_FAILURE","passed":0,"failed":1,'
+			+ '"suites":1,"assertions":1,"errors":1}'
+		)
 	)
 	quit(1)

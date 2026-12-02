@@ -19,14 +19,24 @@ func test_named_colors_match_the_ux_tokens() -> void:
 func test_ink_reads_on_paper_and_mechanism() -> void:
 	assert_true(_contrast(PugoPalette.INK, PugoPalette.CANVAS) >= 4.5, "ink on canvas ≥ 4.5:1")
 	assert_true(_contrast(PugoPalette.INK, PugoPalette.PAPER) >= 4.5, "ink on paper ≥ 4.5:1")
-	assert_true(_contrast(PugoPalette.INK, PugoPalette.MECHANISM) >= 4.5, "ink on mechanism ≥ 4.5:1")
-	assert_true(_contrast(PugoPalette.INK_MUTED, PugoPalette.CANVAS) >= 4.5, "muted ink on canvas ≥ 4.5:1")
-	assert_true(_contrast(PugoPalette.PROTECTION, PugoPalette.CANVAS) >= 4.5, "teal on canvas ≥ 4.5:1")
+	assert_true(
+		_contrast(PugoPalette.INK, PugoPalette.MECHANISM) >= 4.5, "ink on mechanism ≥ 4.5:1"
+	)
+	assert_true(
+		_contrast(PugoPalette.INK_MUTED, PugoPalette.CANVAS) >= 4.5, "muted ink on canvas ≥ 4.5:1"
+	)
+	assert_true(
+		_contrast(PugoPalette.PROTECTION, PugoPalette.CANVAS) >= 4.5, "teal on canvas ≥ 4.5:1"
+	)
 
 
 func test_project_clears_to_the_canvas() -> void:
-	var clear: Color = ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color")
-	assert_eq(clear.to_html(false), PugoPalette.CANVAS.to_html(false), "default clear color is eggshell")
+	var clear: Color = ProjectSettings.get_setting(
+		"rendering/environment/defaults/default_clear_color"
+	)
+	assert_eq(
+		clear.to_html(false), PugoPalette.CANVAS.to_html(false), "default clear color is eggshell"
+	)
 
 
 static func _luminance(color: Color) -> float:

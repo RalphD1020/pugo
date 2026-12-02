@@ -12,7 +12,11 @@ func _initialize() -> void:
 	_emit_script_error()
 	print("PASS  TOOL-FIXTURE-002")
 	print(
-		'PUGO_RESULT {"kind":"godot-test","status":"PASS","failure_category":"","passed":1,"failed":0,"suites":1,"assertions":1,"errors":0}'
+		(
+			'PUGO_RESULT {"kind":"godot-test","status":"PASS",'
+			+ '"failure_category":"","passed":1,"failed":0,'
+			+ '"suites":1,"assertions":1,"errors":0}'
+		)
 	)
 	quit(0)
 

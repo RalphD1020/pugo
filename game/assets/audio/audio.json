@@ -1,0 +1,46 @@
+{
+  "description": "Original feedback cues for FeedbackRouter / CuePlayer (AUDIO §1). Generated 2026-11-29 with ElevenLabs Sound Effects v3 (eleven_text_to_sound_v3), one take each, from original material descriptions; no imitation of any existing game sound.",
+  "model": "eleven_text_to_sound_v3",
+  "cues": {
+    "press": {
+      "generation": "DB8FIpUm4tzmycYAehZ8",
+      "prompt": "A single soft click of a small rounded wooden toy button being pressed and springing back, warm and muted, close-miked, very short, dry, no reverb"
+    },
+    "count": {
+      "generation": "VXEHa6lgOkxDIRKCXxPQ",
+      "prompt": "One tiny wooden number wheel advancing a single detent, a crisp but quiet soft tick, very short, dry, close"
+    },
+    "release": {
+      "generation": "l4CU2OoZDXFUJDpA5iIT",
+      "prompt": "A tiny rounded wooden latch opening with a light soft click and a gentle release, toy-like, short, quiet, dry"
+    },
+    "catch": {
+      "generation": "QGDPb3L1PwGecs744GND",
+      "prompt": "A small egg landing gently in a soft felt-lined cup, one muted padded thud, short and quiet, close, no reverb"
+    },
+    "first_catch": {
+      "generation": "ZYtyF7ReaynKq3PHNJfZ",
+      "prompt": "A warm gentle two-note rising resolving chime played on a soft mallet glockenspiel, calm and pleased, about one second, light natural decay"
+    },
+    "crack": {
+      "generation": "USxMPY0Gs7nxXtVRg0qZ",
+      "prompt": "A soft muted eggshell crack, small and understated, gentle, no splash, no scare, short, close"
+    },
+    "busy": {
+      "generation": "i4d2skLtD8nm43XhGoKU",
+      "prompt": "A gentle soft wooden double tap, a polite quiet busy signal, short, warm, dry"
+    },
+    "charge": {
+      "generation": "6iZbeSojMwT0MC3HGIBG",
+      "prompt": "A small toy spring being wound one notch, a soft rising tonal tick, warm and quiet, short"
+    },
+    "trapped": {
+      "generation": "DZdvpnk1z0ATXhXngF7n",
+      "prompt": "A small egg rolling to a slow stop on a soft wooden shelf, then a gentle questioning two-note wooden knock, quiet, warm, toy-like, short, dry, no reverb"
+    },
+    "replaced": {
+      "generation": "YM48Ian1ZiOIy6tSefkG",
+      "prompt": "A fresh small egg being gently set down into a soft felt nest, one light rounded tap and a tiny warm settle, calm and reassuring, toy-like, short, dry, no reverb"
+    }
+  }
+}

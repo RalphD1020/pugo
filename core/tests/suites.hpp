@@ -8,8 +8,19 @@
 
 namespace pugo::tests {
 
-void run_sha256(pugo::test::Totals &totals);
+void RunCatalog(pugo::test::Totals& totals);
+void RunCodec(pugo::test::Totals& totals);
+void RunCollision(pugo::test::Totals& totals);
+void RunLesson(pugo::test::Totals& totals);
+void RunMath(pugo::test::Totals& totals);
+void RunMechanics(pugo::test::Totals& totals);
+void RunProject(pugo::test::Totals& totals);
+void RunRunLedger(pugo::test::Totals& totals);
+void RunSession(pugo::test::Totals& totals);
+void RunSha256(pugo::test::Totals& totals);
+void RunTemplates(pugo::test::Totals& totals);
+void RunWorld(pugo::test::Totals& totals);
 
-} // namespace pugo::tests
+}  // namespace pugo::tests
 
-#endif // PUGO_TESTS_SUITES_HPP
+#endif  // PUGO_TESTS_SUITES_HPP

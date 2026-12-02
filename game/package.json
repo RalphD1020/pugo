@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "node ./scripts/serve-web.mjs",
-    "lint": "node ./scripts/lint.mjs",
-    "typecheck": "node ./scripts/godot.mjs scripts:check",
-    "test": "node ./scripts/godot.mjs test && node ./scripts/check-coverage-manifest.mjs",
+    "lint": "node ./scripts/lint.mjs && node ./scripts/gdscript-style.mjs lint && node ./scripts/native.mjs tidy",
+    "format": "node ./scripts/native.mjs format && node ./scripts/gdscript-style.mjs format",
+    "format:check": "node ./scripts/native.mjs format:check && node ./scripts/gdscript-style.mjs format:check",
+    "typecheck": "node ./scripts/native.mjs build && node ./scripts/godot.mjs scripts:check",
+    "test": "node ./scripts/native.mjs build && node ./scripts/godot.mjs test && node ./scripts/check-coverage-manifest.mjs && node ./scripts/native.mjs coverage",
     "test:headless": "node ./scripts/godot.mjs test",
     "test:coverage-manifest": "node ./scripts/check-coverage-manifest.mjs",
+    "coverage:gdscript": "node ./scripts/gdcov.mjs run",
     "test:tooling": "node ./scripts/test-exit-propagation.mjs",
     "check": "node ./scripts/godot.mjs check",
     "godot:version": "node ./scripts/godot.mjs version",
@@ -18,6 +21,7 @@
     "godot:test": "node ./scripts/godot.mjs test",
     "godot:check": "node ./scripts/godot.mjs check",
     "export:web": "node ./scripts/export-web.mjs",
-    "export:templates": "node ./scripts/install-export-templates.mjs"
+    "export:templates": "node ./scripts/install-export-templates.mjs",
+    "native:build": "node ./scripts/native.mjs build"
   }
 }

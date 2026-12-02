@@ -15,3 +15,7 @@ const INK := Color("#343a37")
 const INK_MUTED := Color("#5b605b")
 const MECHANISM := Color("#ce9949")
 const PROTECTION := Color("#39777d")
+## Prototype reference swatches (UX §3.5): warm amber marks commissioning and
+## work, never a material; soft steel for metal bodies.
+const COMMISSION := Color("#f5d488")
+const STEEL := Color("#a6ada9")

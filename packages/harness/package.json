@@ -1,0 +1,9 @@
+{
+  "name": "@pugo/harness",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test:tooling": "node --test --experimental-test-coverage --test-coverage-include=../../scripts/agent-hooks/*.mjs --test-coverage-include=../../scripts/suppression-tokens.mjs --test-coverage-include=../../scripts/ci-policy.mjs --test-coverage-include=../../scripts/gdscript-coverage.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 tests/*.test.mjs"
+  }
+}

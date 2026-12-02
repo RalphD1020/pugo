@@ -21,6 +21,12 @@ extends Node
 ##
 ## Invoked: godot --headless --fixed-fps 60 --path <game> res://tests/harness/run_headless.tscn
 ##
+## Measured coverage (`scripts/gdcov.mjs`, on the gdcov runner with `-d`) sets
+## `PUGO_COVERAGE_LCOV`: tracking is armed before the run and exported to that
+## path after it, and `PUGO_COVERAGE_MODE=calibration` runs
+## `CoverageCalibration.exercise()` instead of the suites. A requested
+## measurement whose collector is not armed fails instead of reporting nothing.
+##
 ## See also: /docs/reference/testing.md
 
 ## Real time the mixer is known to need before it has released anything.
@@ -30,6 +36,7 @@ const SETTLE_POLL_MSEC := 10
 const SETTLE_STABLE_POLLS := 3
 ## A machine this slow has a problem the leak check is not going to diagnose.
 const SETTLE_TIMEOUT_MSEC := 2000
+const COVERAGE_SINGLETON := &"GdUnit4Coverage"
 
 var _started: bool = false
 
@@ -38,13 +45,39 @@ func _process(_delta: float) -> void:
 	if _started:
 		return
 	_started = true
-	var runner := HeadlessRunner.new()
-	var exit_code: int = await runner.run()
+	var exit_code: int = await _run()
 	await get_tree().process_frame
 	OS.delay_msec(AUDIO_SETTLE_MSEC)
 	await _settle_freed_objects()
 	await get_tree().process_frame
 	get_tree().quit(exit_code)
+
+
+func _run() -> int:
+	var lcov_path := OS.get_environment("PUGO_COVERAGE_LCOV")
+	if lcov_path == "":
+		return await HeadlessRunner.new().run()
+	if not Engine.has_singleton(COVERAGE_SINGLETON):
+		print("COVERAGE FAIL  the GdUnit4Coverage extension is not loaded")
+		return 1
+	var coverage := Engine.get_singleton(COVERAGE_SINGLETON)
+	var started: Dictionary = coverage.call("hook_startup")
+	print("COVERAGE  %s" % started.get("message", ""))
+	if not bool(started.get("active", false)):
+		print("COVERAGE FAIL  tracking is not armed")
+		return 1
+	var exit_code := 0
+	if OS.get_environment("PUGO_COVERAGE_MODE") == "calibration":
+		print("COVERAGE  calibration total %d" % CoverageCalibration.exercise())
+	else:
+		exit_code = await HeadlessRunner.new().run()
+	var stopped: Dictionary = coverage.call("hook_shutdown")
+	var exported: int = coverage.call("export_lcov", lcov_path)
+	print("COVERAGE  %s" % stopped.get("message", ""))
+	if not bool(stopped.get("success", false)) or exported != OK:
+		print("COVERAGE FAIL  export to %s failed (%d)" % [lcov_path, exported])
+		return 1
+	return exit_code
 
 
 ## Wait while the live object count is still falling. Each pass gives the

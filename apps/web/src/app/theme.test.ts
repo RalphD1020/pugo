@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { MetadataRoute } from "next";
 import { describe, expect, it } from "vitest";
 import { SiteMascot, SiteTheme } from "@/content/site";
 
@@ -16,7 +17,9 @@ function token(name: string): string {
   const value = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, "i").exec(
     css,
   )?.[1];
-  if (value === undefined) throw new Error(`missing --color-${name}`);
+  if (value === undefined) {
+    throw new Error(`missing --color-${name}`);
+  }
   return value.toLowerCase();
 }
 
@@ -103,11 +106,7 @@ describe("theme contrast", () => {
   it("keeps the installable app's colors and icon in step too", () => {
     const manifest = JSON.parse(
       readFileSync(resolve(process.cwd(), "public/site.webmanifest"), "utf8"),
-    ) as {
-      background_color: string;
-      theme_color: string;
-      icons: ReadonlyArray<{ src: string; sizes: string }>;
-    };
+    ) as MetadataRoute.Manifest;
     expect(manifest.background_color).toBe(SiteTheme.background);
     expect(manifest.theme_color).toBe(SiteTheme.themeColor);
     expect(manifest.icons).toContainEqual(

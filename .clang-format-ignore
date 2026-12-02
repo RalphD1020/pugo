@@ -1,0 +1,4 @@
+# Vendored and generated C++ is outside first-party formatting ownership.
+game/native/godot-cpp/**
+game/native/build/**
+core/build/**

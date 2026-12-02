@@ -17,9 +17,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { envValue, withPersistedEnv } from "../../scripts/persisted-env.mjs";
+import { PINS } from "../../scripts/toolchain-pins.mjs";
 
-export const EXPECTED_CLANG_MAJOR = 23;
-export const EXPECTED_EMSCRIPTEN = "4.0.20";
+export const EXPECTED_CLANG_MAJOR = Number(PINS.llvm.version.split(".")[0]);
+export const EXPECTED_EMSCRIPTEN = PINS.emscripten.version;
+export const EXPECTED_VISUAL_STUDIO_MAJOR = PINS.msvc.visualStudioMajor;
+export const EXPECTED_MSVC_TOOLSET = PINS.msvc.toolset;
+export const EXPECTED_WINDOWS_SDK = PINS.msvc.windowsSdk;
 const EXE = process.platform === "win32" ? ".exe" : "";
 // A terminal opened before a tool was installed still resolves it.
 const ENV = withPersistedEnv();
@@ -71,7 +75,12 @@ function msvcEnvironment() {
   }
   const result = spawnSync(
     "cmd.exe",
-    ["/d", "/s", "/c", `"call "${vcvars}" >nul && set"`],
+    [
+      "/d",
+      "/s",
+      "/c",
+      `"call "${vcvars}" ${EXPECTED_WINDOWS_SDK} -vcvars_ver=${EXPECTED_MSVC_TOOLSET} >nul && set"`,
+    ],
     {
       encoding: "utf8",
       env: ENV,
@@ -86,6 +95,40 @@ function msvcEnvironment() {
     if (index > 0) env[line.slice(0, index)] = line.slice(index + 1);
   }
   return env;
+}
+
+/**
+ * The effective MSVC identity from a vcvars64 environment: Visual Studio,
+ * MSVC toolset (compiler and linker), Windows SDK, target arch and the runner
+ * image (`local` off GitHub). Fails closed unless it is the ADR 0001 pin, so a
+ * drifted image or machine cannot build silently.
+ */
+export function msvcIdentity(env) {
+  const tools = envValue(env, "VCToolsVersion");
+  const sdk = envValue(env, "WindowsSDKVersion")?.replace(/\\$/, "");
+  const arch = envValue(env, "VSCMD_ARG_TGT_ARCH");
+  const visualStudio =
+    envValue(env, "VSCMD_VER") ?? envValue(env, "VisualStudioVersion");
+  if (!tools || !sdk) {
+    throw new Error(
+      `vcvars64 provided no VCToolsVersion or WindowsSDKVersion; install MSVC ${EXPECTED_MSVC_TOOLSET} and Windows SDK ${EXPECTED_WINDOWS_SDK}`,
+    );
+  }
+  const pinned =
+    String(visualStudio).split(".")[0] === EXPECTED_VISUAL_STUDIO_MAJOR &&
+    tools.startsWith(`${EXPECTED_MSVC_TOOLSET}.`) &&
+    sdk === EXPECTED_WINDOWS_SDK &&
+    arch === "x64";
+  if (!pinned) {
+    throw new Error(
+      `MSVC environment is Visual Studio ${visualStudio}, MSVC ${tools}, SDK ${sdk}, ${arch}; ADR 0001 pins Visual Studio ${EXPECTED_VISUAL_STUDIO_MAJOR}.x, MSVC ${EXPECTED_MSVC_TOOLSET}, SDK ${EXPECTED_WINDOWS_SDK}, x64`,
+    );
+  }
+  const imageOs = envValue(env, "ImageOS");
+  const image = imageOs
+    ? `${imageOs} ${envValue(env, "ImageVersion")}`
+    : "local";
+  return `Visual Studio ${visualStudio}, MSVC ${tools}, Windows SDK ${sdk}, ${arch}, image ${image}`;
 }
 
 function llvmTool(llvmBin, name) {
@@ -134,6 +177,10 @@ export function resolveNativeToolchain() {
   return {
     env,
     clang: version.split(/\r?\n/)[0],
+    msvc:
+      process.platform === "win32"
+        ? msvcIdentity(env)
+        : `not applicable (${process.platform})`,
     profdata: llvmTool(llvmBin, "llvm-profdata"),
     cov: llvmTool(llvmBin, "llvm-cov"),
     tidy: llvmTool(llvmBin, "clang-tidy"),

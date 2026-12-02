@@ -1,0 +1,6 @@
+# First-party C++ formatting: the Google style, C++20, 80 columns
+# (ENG-STYLE-001; docs/reference/engineering.md). Everything else inherits the
+# preset; do not add options that restate its defaults.
+BasedOnStyle: Google
+Standard: c++20
+ColumnLimit: 80

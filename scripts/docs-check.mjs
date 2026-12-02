@@ -15,8 +15,10 @@
  * @see ../docs/architecture/monorepo.md
  */
 
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { resolvePnpm } from "./godot-bin.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const errors = [];
@@ -49,8 +51,16 @@ const MARKDOWN_ROOTS = ["docs", "spec", "examples"];
 const MARKDOWN_FILES = [
   "README.md",
   "AGENTS.md",
+  "CLAUDE.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
   "game/README.md",
   "core/README.md",
+  "core/AGENTS.md",
+  "game/AGENTS.md",
+  "game/native/AGENTS.md",
+  "apps/web/AGENTS.md",
+  "scripts/AGENTS.md",
 ];
 const REPO_PATH = /^(?:core|game|apps|scripts|docs|spec|examples)\/[\w@./-]+$/;
 /**
@@ -173,11 +183,37 @@ function checkMarkdownTargets() {
   });
 }
 
+/**
+ * Google-style Markdown lint over the committed docs (config in
+ * `.markdownlint-cli2.jsonc`). Enforced here so it is a gate, not a manual
+ * command; a tool crash (not just findings) is also a failure.
+ */
+function checkMarkdownStyle() {
+  const pnpm = resolvePnpm();
+  const result = spawnSync(
+    pnpm.command,
+    [...pnpm.prefix, "exec", "markdownlint-cli2"],
+    { cwd: ROOT, encoding: "utf8" },
+  );
+  if (result.status === 0) return;
+  const detail = `${result.stdout ?? ""}${result.stderr ?? ""}`
+    .split(/\r?\n/)
+    .filter((line) => /\s(MD\d+|error)\b/.test(line))
+    .slice(0, 20);
+  if (detail.length === 0) {
+    detail.push(
+      `markdownlint-cli2 exited ${result.status ?? "without running"}`,
+    );
+  }
+  for (const line of detail) errors.push(`markdownlint: ${line.trim()}`);
+}
+
 console.log("Checking documentation consistency...");
 checkNoImplReferences();
 checkDocsHaveCrossRefs();
 checkCodeReferences();
 checkMarkdownTargets();
+checkMarkdownStyle();
 
 if (errors.length > 0) {
   console.error(`\n${errors.length} documentation issue(s) found:\n`);

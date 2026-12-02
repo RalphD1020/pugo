@@ -17,38 +17,42 @@
 
 namespace pugo::test {
 
-inline void write_line(std::string_view line) { std::cout << line << '\n'; }
+inline void WriteLine(std::string_view line) { std::cout << line << '\n'; }
 
 class Context {
-public:
-  void check(bool condition, std::string_view what,
+ public:
+  void Check(bool condition, std::string_view what,
              std::source_location where = std::source_location::current()) {
     ++assertions_;
     if (!condition) {
-      failures_.push_back(std::string(where.file_name()) + ":" + std::to_string(where.line()) +
-                          " " + std::string(what));
+      failures_.push_back(std::string(where.file_name()) + ":" +
+                          std::to_string(where.line()) + " " +
+                          std::string(what));
     }
   }
 
-  void check_equal(std::string_view actual, std::string_view expected, std::string_view what,
-                   std::source_location where = std::source_location::current()) {
-    check(actual == expected,
+  void CheckEqual(
+      std::string_view actual, std::string_view expected, std::string_view what,
+      std::source_location where = std::source_location::current()) {
+    Check(actual == expected,
           std::string(what) + " (got " + std::string(actual) + ", expected " +
               std::string(expected) + ")",
           where);
   }
 
-  [[nodiscard]] int assertions() const { return assertions_; }
-  [[nodiscard]] const std::vector<std::string> &failures() const { return failures_; }
+  [[nodiscard]] int Assertions() const { return assertions_; }
+  [[nodiscard]] const std::vector<std::string>& Failures() const {
+    return failures_;
+  }
 
-private:
+ private:
   int assertions_ = 0;
   std::vector<std::string> failures_;
 };
 
 struct Case {
-  const char *name;
-  void (*run)(Context &);
+  const char* name;
+  void (*run)(Context&);
 };
 
 struct Totals {
@@ -57,41 +61,44 @@ struct Totals {
   int assertions = 0;
 };
 
-inline void run_suite(std::string_view suite, std::span<const Case> cases, Totals &totals) {
-  for (const Case &test_case : cases) {
+inline void RunSuite(std::string_view suite, std::span<const Case> cases,
+                     Totals& totals) {
+  for (const Case& test_case : cases) {
     Context context;
     test_case.run(context);
-    totals.assertions += context.assertions();
+    totals.assertions += context.Assertions();
     const std::string label = std::string(suite) + "." + test_case.name;
-    const bool empty = context.assertions() == 0;
-    if (context.failures().empty() && !empty) {
+    const bool empty = context.Assertions() == 0;
+    if (context.Failures().empty() && !empty) {
       ++totals.passed;
-      write_line("PASS  " + label + " (" + std::to_string(context.assertions()) + " assertions)");
+      WriteLine("PASS  " + label + " (" + std::to_string(context.Assertions()) +
+                " assertions)");
       continue;
     }
     ++totals.failed;
-    write_line("FAIL  " + label);
+    WriteLine("FAIL  " + label);
     if (empty) {
-      write_line("      - recorded zero assertions");
+      WriteLine("      - recorded zero assertions");
     }
-    for (const std::string &failure : context.failures()) {
-      write_line("      - " + failure);
+    for (const std::string& failure : context.Failures()) {
+      WriteLine("      - " + failure);
     }
   }
 }
 
-[[nodiscard]] inline bool succeeded(const Totals &totals) {
+[[nodiscard]] inline bool Succeeded(const Totals& totals) {
   return totals.failed == 0 && totals.passed > 0;
 }
 
-inline void report(const Totals &totals) {
-  write_line(std::string(R"(PUGO_RESULT {"kind":"core-test","status":")") +
-             (succeeded(totals) ? "PASS" : "FAIL") + R"(","passed":)" +
-             std::to_string(totals.passed) + R"(,"failed":)" + std::to_string(totals.failed) +
-             R"(,"assertions":)" + std::to_string(totals.assertions) + R"(,"errors":)" +
-             std::to_string(totals.failed) + "}");
+inline void Report(const Totals& totals) {
+  WriteLine(std::string(R"(PUGO_RESULT {"kind":"core-test","status":")") +
+            (Succeeded(totals) ? "PASS" : "FAIL") + R"(","passed":)" +
+            std::to_string(totals.passed) + R"(,"failed":)" +
+            std::to_string(totals.failed) + R"(,"assertions":)" +
+            std::to_string(totals.assertions) + R"(,"errors":)" +
+            std::to_string(totals.failed) + "}");
 }
 
-} // namespace pugo::test
+}  // namespace pugo::test
 
-#endif // PUGO_TESTS_HARNESS_HPP
+#endif  // PUGO_TESTS_HARNESS_HPP

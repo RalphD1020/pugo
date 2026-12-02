@@ -29,7 +29,11 @@ Start with [docs/architecture/monorepo.md](./docs/architecture/monorepo.md), [sp
 ## Architecture in one screen
 
 ```text
-game/src/presentation   read-only projection: sprites, palette, views          ART-001, UX-001
+core/                   deterministic C++20 kernel: physics, Project, Session  CORE-001, DET-001, SIM-001
+game/native             thin GDExtension bridge over core/src                  BRIDGE-001
+game/src/app            screens: home, play (the active run), lessons          RUN-001, EDIT-001
+game/src/domain         library, active run, lessons, feedback routing         ISOLATION-001
+game/src/presentation   read-only projection: theme, board, Pugo, cues         ART-001, UX-001
 game/src/main           exported entry scene
 game/assets/sprites     Pugo, egg, marble — the only raster art                ART-001
 apps/web                gateway site; serves the staged export at /play         WEB-004, WEB-005

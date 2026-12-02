@@ -1,0 +1,45 @@
+// Markdown lint for committed documentation, aligned to the Google Markdown
+// style guide. Prettier owns whitespace and wrapping, so rules that would fight
+// it are configured to Prettier's output rather than switched off per file.
+// See docs/reference/engineering.md.
+{
+  "config": {
+    "default": true,
+    // Google: ATX headings, "-" bullets, fenced code with a language.
+    "heading-style": { "style": "atx" },
+    "ul-style": { "style": "dash" },
+    "code-block-style": { "style": "fenced" },
+    "code-fence-style": { "style": "backtick" },
+    "emphasis-style": { "style": "underscore" },
+    "strong-style": { "style": "asterisk" },
+    // Prose is not hard-wrapped (Prettier proseWrap "preserve"); tables and
+    // links cannot be wrapped. Line length is a Prettier concern.
+    "line-length": false,
+    // Repeated sub-headings (for example "Rules" under each contract) are
+    // allowed when their parents differ.
+    "no-duplicate-heading": { "siblings_only": true },
+    // GDScript indents with tabs (Godot style guide); prose never does.
+    "no-hard-tabs": { "code_blocks": false },
+    // Prettier renumbers ordered lists to "1." style consistently.
+    "ol-prefix": { "style": "ordered" },
+  },
+  "globs": [
+    "*.md",
+    "core/**/*.md",
+    "game/**/*.md",
+    "apps/web/**/*.md",
+    "scripts/**/*.md",
+    "packages/**/*.md",
+    "docs/**/*.md",
+    "spec/**/*.md",
+    "examples/**/*.md",
+  ],
+  "ignores": [
+    "**/node_modules/**",
+    "game/native/godot-cpp/**",
+    "game/native/build/**",
+    "game/addons/**",
+    "core/build/**",
+    ".impl/**",
+  ],
+}

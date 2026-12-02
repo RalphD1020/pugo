@@ -19,6 +19,25 @@ All copy, paths and metadata colors live in `apps/web/src/content/site.ts`; all 
 
 `pnpm game:export:web` writes `dist/game/web/`; `pnpm game:stage:web` copies it into `apps/web/public/game/`. When staged, `/play` redirects to `/game/index.html` (a redirect, not a rewrite, so the engine's relative files resolve and the path-scoped CSP applies). Otherwise `/play` falls back to the itch.io page, then the local Godot serve, then a "not published" page. The decision lives only in `apps/web/src/config/runtimeConfig.ts`.
 
+## Environments
+
+Pugo is one application in every environment ([ENV-001](../../spec/invariants.md#env-001)). Configuration decides which service implementations it uses; rules and code do not change.
+
+| Environment               | `APP_ENV`   | `SERVICE_MODE` | Status                |
+| ------------------------- | ----------- | -------------- | --------------------- |
+| Local development and E2E | development | stub           | in use                |
+| Local integration testing | development | integrated     | when providers arrive |
+| Hosted development        | development | integrated     | later                 |
+| Vercel Preview            | preview     | integrated     | later                 |
+| Staging                   | staging     | integrated     | later                 |
+| Production                | production  | integrated     | later                 |
+
+`NODE_ENV` keeps its Next.js meaning and is never used for deployment behavior. `src/config/environment.ts` is the only reader of `APP_ENV`, `SERVICE_MODE` and Vercel's `VERCEL_TARGET_ENV`. `next.config.ts` resolves it at build and startup, so a hosted build in stub mode fails. Environment files follow Next.js loading: `.env.example` and `.env.test` are committed and secret-free, while `.env.local`, `.env.test.local` and `.vercel/` are ignored. Deployed values live in Vercel's environment settings. Staging will use a Vercel custom environment, or a branch-scoped Preview configuration if the plan lacks one.
+
+A stub models Pugo's own use of a service, never a provider's whole API. Stubs must exercise real outcomes such as duplicates, conflicts, missing data, expired guest sessions and persistence failures. They prove Pugo's behavior, not the provider's, so integrated contract tests are still required when a provider arrives. When databases arrive, the official Supabase local stack and versioned migrations are used, not an emulator. Offline play (local Projects, guest runs) is a player feature, not a development stub, and its results stay unverified.
+
+Server code is request-driven: it never relies on process memory, server-local files, ordered or exactly-once delivery, or client time. The deterministic core takes no environment input, so every environment produces identical digests for the same Project and ruleset.
+
 ## Community stubs (WEB-006)
 
 Discord (`NEXT_PUBLIC_COMMUNITY_URL`) and Patreon (`NEXT_PUBLIC_SUPPORT_URL`) render as inert, announced "Coming later" buttons until configured with an https URL; then they open in a new tab and say so. The itch.io link (`NEXT_PUBLIC_PLAY_URL`) sits beside them as a secondary home.

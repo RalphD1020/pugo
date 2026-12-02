@@ -28,7 +28,16 @@
     "arch:check": "node scripts/check-architecture.mjs",
     "integrity:check": "node scripts/check-integrity.mjs",
     "security:check": "node scripts/check-security.mjs",
+    "ci:check": "node scripts/ci-check.mjs",
+    "secrets:check": "node scripts/check-secrets.mjs",
     "check": "node scripts/check.mjs",
+    "check:changed": "node scripts/check-changed.mjs",
+    "tidy:inventory": "node scripts/tidy-migrate.mjs inventory",
+    "tidy:apply": "node scripts/tidy-migrate.mjs apply",
+    "doctor": "node scripts/doctor.mjs",
+    "tools:python": "node scripts/python-tools.mjs install",
+    "tools:ci": "node scripts/ci-check.mjs install",
+    "tools:gdcov": "node game/scripts/gdcov.mjs install",
     "verify": "node scripts/verify.mjs",
     "kill": "node scripts/kill-servers.mjs",
     "pre-commit": "pre-commit run --all-files",
@@ -37,6 +46,7 @@
     "dependencies:refresh": "pnpm install"
   },
   "devDependencies": {
+    "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.9.6",
     "turbo": "^2.10.9",
     "typescript": "^6.0.3"

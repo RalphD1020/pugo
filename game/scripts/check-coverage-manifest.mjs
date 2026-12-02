@@ -27,7 +27,7 @@ const TESTS = join(GAME_ROOT, "tests");
  * Lower bound on in-scope sources. Raise it when the product grows; lowering
  * it is the explicit act of removing code from covered scope.
  */
-const MINIMUM_SOURCE_FILES = 2;
+const MINIMUM_SOURCE_FILES = 23;
 
 function walk(dir, acc = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

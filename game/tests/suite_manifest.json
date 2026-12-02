@@ -1,6 +1,16 @@
 {
   "suites": [
+    { "name": "DOMAIN", "path": "res://tests/domain/test_domain.gd" },
+    { "name": "APP", "path": "res://tests/app/test_app.gd" },
+    {
+      "name": "NATIVE-BRIDGE",
+      "path": "res://tests/domain/test_native_bridge.gd"
+    },
     { "name": "SPRITES", "path": "res://tests/presentation/test_sprites.gd" },
+    {
+      "name": "PRESENTATION-LOGIC",
+      "path": "res://tests/presentation/test_presentation_logic.gd"
+    },
     { "name": "PALETTE", "path": "res://tests/presentation/test_palette.gd" },
     {
       "name": "MAIN-SCENE",

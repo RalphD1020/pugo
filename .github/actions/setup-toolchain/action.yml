@@ -1,0 +1,128 @@
+# Installs the pinned toolchain on a Windows runner. Every version and digest
+# comes from the root toolchain.json (ADR 0001); `pnpm doctor` then fails
+# closed on any mismatch, so a drifted pin cannot pass silently. Every download
+# is checked against its pinned digest in the same step (ENG-CI-001).
+name: Setup pinned toolchain
+description: Node, pnpm, Python tools, actionlint, MSVC, LLVM, Ninja, Emscripten and Godot for Pugo gates.
+
+runs:
+  using: composite
+  steps:
+    - name: Load pins from toolchain.json
+      shell: pwsh
+      run: |
+        $pins = Get-Content toolchain.json -Raw | ConvertFrom-Json
+        @(
+          "PIN_LLVM_VERSION=$($pins.llvm.version)",
+          "PIN_LLVM_MSI_SHA256=$($pins.llvm.windowsMsiSha256)",
+          "PIN_NINJA_VERSION=$($pins.ninja.version)",
+          "PIN_NINJA_SHA256=$($pins.ninja.windowsZipSha256)",
+          "PIN_EMSCRIPTEN_VERSION=$($pins.emscripten.version)",
+          "PIN_EMSDK_COMMIT=$($pins.emscripten.emsdkCommit)",
+          "PIN_GODOT_VERSION=$($pins.godot.version)",
+          "PIN_GODOT_SHA512=$($pins.godot.windowsZipSha512)",
+          "PIN_MSVC_TOOLSET=$($pins.msvc.toolset)"
+        ) | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+    - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      with:
+        python-version: "3.14"
+
+    - name: Install workspace dependencies
+      shell: pwsh
+      run: pnpm install --frozen-lockfile
+
+    - name: Install pinned Python tools and actionlint
+      shell: pwsh
+      run: |
+        pnpm tools:python
+        if ($LASTEXITCODE -ne 0) { throw "pnpm tools:python failed" }
+        pnpm tools:ci
+        if ($LASTEXITCODE -ne 0) { throw "pnpm tools:ci failed" }
+
+    # Discovery only. core/scripts/toolchain.mjs selects the pinned toolset and
+    # SDK through vcvars64 and `pnpm doctor` records the exact build. A generic
+    # VC workload install would not guarantee the pinned toolset, so a missing
+    # one fails here with the remedy instead of being guessed at.
+    - name: Discover MSVC and the Windows SDK
+      shell: pwsh
+      run: |
+        $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+        if (-not (Test-Path $vswhere)) { throw "vswhere.exe not found: this image has no Visual Studio installer" }
+        $path = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        if (-not $path) { throw "No Visual Studio installation with the x64 VC tools on this image" }
+        $toolsets = Get-ChildItem (Join-Path $path "VC\Tools\MSVC") -Directory | ForEach-Object Name
+        "Installed MSVC toolsets: $($toolsets -join ', ')"
+        if (-not ($toolsets | Where-Object { $_ -like "$env:PIN_MSVC_TOOLSET.*" })) {
+          throw "MSVC $env:PIN_MSVC_TOOLSET is not installed on this image; update ADR 0001 and toolchain.json deliberately, or select a runner image that provides it"
+        }
+
+    - name: Install LLVM (SHA-256 verified)
+      shell: pwsh
+      run: |
+        $msi = Join-Path $env:RUNNER_TEMP "LLVM-$env:PIN_LLVM_VERSION-win64.msi"
+        Invoke-WebRequest "https://github.com/llvm/llvm-project/releases/download/llvmorg-$env:PIN_LLVM_VERSION/LLVM-$env:PIN_LLVM_VERSION-win64.msi" -OutFile $msi
+        if ((Get-FileHash $msi -Algorithm SHA256).Hash.ToLower() -ne $env:PIN_LLVM_MSI_SHA256) { throw "LLVM MSI SHA-256 mismatch" }
+        $target = Join-Path $env:RUNNER_TEMP "llvm"
+        $extract = Start-Process msiexec.exe -ArgumentList "/a", "`"$msi`"", "/qn", "TARGETDIR=`"$target`"" -Wait -PassThru
+        if ($extract.ExitCode -ne 0) { throw "LLVM MSI extract failed: $($extract.ExitCode)" }
+        $clang = Get-ChildItem $target -Recurse -Filter "clang++.exe" | Select-Object -First 1
+        if (-not $clang) { throw "LLVM $env:PIN_LLVM_VERSION has no clang++.exe" }
+        "LLVM_ROOT=$(Split-Path $clang.DirectoryName -Parent)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+    - name: Install Ninja (SHA-256 verified)
+      shell: pwsh
+      run: |
+        $dir = Join-Path $env:RUNNER_TEMP "ninja"
+        $zip = Join-Path $env:RUNNER_TEMP "ninja-win.zip"
+        Invoke-WebRequest "https://github.com/ninja-build/ninja/releases/download/v$env:PIN_NINJA_VERSION/ninja-win.zip" -OutFile $zip
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -ne $env:PIN_NINJA_SHA256) { throw "Ninja SHA-256 mismatch" }
+        Expand-Archive $zip -DestinationPath $dir -Force
+        $dir | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+    - name: Install Emscripten (emsdk commit verified)
+      shell: pwsh
+      run: |
+        $emsdk = Join-Path $env:RUNNER_TEMP "emsdk"
+        git init --quiet $emsdk
+        git -C $emsdk fetch --quiet --depth 1 https://github.com/emscripten-core/emsdk.git $env:PIN_EMSDK_COMMIT
+        git -C $emsdk checkout --quiet FETCH_HEAD
+        if ((git -C $emsdk rev-parse HEAD) -ne $env:PIN_EMSDK_COMMIT) { throw "emsdk is not at $env:PIN_EMSDK_COMMIT" }
+        & (Join-Path $emsdk "emsdk.bat") install $env:PIN_EMSCRIPTEN_VERSION
+        if ($LASTEXITCODE -ne 0) { throw "emsdk install failed" }
+        & (Join-Path $emsdk "emsdk.bat") activate $env:PIN_EMSCRIPTEN_VERSION
+        if ($LASTEXITCODE -ne 0) { throw "emsdk activate failed" }
+        "EMSDK=$emsdk" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+    - name: Install Godot (SHA-512 verified)
+      shell: pwsh
+      run: |
+        $name = "Godot_v$env:PIN_GODOT_VERSION-stable_win64.exe.zip"
+        $zip = Join-Path $env:RUNNER_TEMP $name
+        Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/$env:PIN_GODOT_VERSION-stable/$name" -OutFile $zip
+        if ((Get-FileHash $zip -Algorithm SHA512).Hash.ToLower() -ne $env:PIN_GODOT_SHA512) { throw "Godot archive SHA-512 mismatch" }
+        $dir = Join-Path $env:RUNNER_TEMP "godot"
+        Expand-Archive $zip -DestinationPath $dir -Force
+        $binary = Join-Path $dir "Godot_v$env:PIN_GODOT_VERSION-stable_win64_console.exe"
+        if (-not (Test-Path $binary)) { throw "Godot console binary missing" }
+        "GODOT_BIN=$binary" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+    - name: Install Godot export templates (pinned SHA-512)
+      shell: pwsh
+      run: pnpm game:export:templates
+
+    - name: Verify pins and record the effective toolchain identity
+      shell: pwsh
+      run: |
+        $report = pnpm doctor
+        $status = $LASTEXITCODE
+        $report
+        @("### Toolchain identity", "", '```text', $report, '```') | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+        if ($status -ne 0) { throw "pnpm doctor failed" }

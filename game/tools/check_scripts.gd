@@ -18,8 +18,17 @@ func _initialize() -> void:
 		failed += counts.y
 	print("SCRIPT-CHECK discovered=%d failed=%d" % [discovered, failed])
 	print(
-		"PUGO_RESULT %s"
-		% JSON.stringify({"kind": "gdscript-check", "files": discovered, "failed": failed, "passed": discovered - failed})
+		(
+			"PUGO_RESULT %s"
+			% JSON.stringify(
+				{
+					"kind": "gdscript-check",
+					"files": discovered,
+					"failed": failed,
+					"passed": discovered - failed
+				}
+			)
+		)
 	)
 	quit(1 if failed > 0 or discovered == 0 else 0)
 

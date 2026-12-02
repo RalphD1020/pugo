@@ -38,7 +38,11 @@ func test_provenance_records_every_registered_sprite() -> void:
 		paths.append(String(sprite["path"]))
 		var texture := PugoSprites.texture(String(sprite["path"]))
 		var size: Array = sprite["size"]
-		assert_eq(Vector2i(texture.get_size()), Vector2i(int(size[0]), int(size[1])), "%s matches its record" % sprite["id"])
+		assert_eq(
+			Vector2i(texture.get_size()),
+			Vector2i(int(size[0]), int(size[1])),
+			"%s matches its record" % sprite["id"]
+		)
 	paths.sort()
 	var registered := PugoSprites.ALL.duplicate()
 	registered.sort()
@@ -61,14 +65,22 @@ func test_egg_has_the_physical_benchmark_proportions() -> void:
 	for sprite: Dictionary in record["sprites"]:
 		if sprite["id"] == "egg":
 			var physical: Array = sprite["physical_mm"]
-			assert_eq(Vector2i(int(physical[0]), int(physical[1])), Vector2i(24, 30), "provenance records the benchmark size")
+			assert_eq(
+				Vector2i(int(physical[0]), int(physical[1])),
+				Vector2i(24, 30),
+				"provenance records the benchmark size"
+			)
 
 
 func test_mascot_is_square_with_a_transparent_frame() -> void:
 	var image := PugoSprites.texture(PugoSprites.PUGO).get_image()
 	assert_eq(image.get_width(), image.get_height(), "mascot is square")
 	assert_eq(image.get_pixel(0, 0).a8, 0, "top-left corner is transparent")
-	assert_eq(image.get_pixel(image.get_width() - 1, image.get_height() - 1).a8, 0, "bottom-right corner is transparent")
+	assert_eq(
+		image.get_pixel(image.get_width() - 1, image.get_height() - 1).a8,
+		0,
+		"bottom-right corner is transparent"
+	)
 
 
 func test_unregistered_paths_are_refused() -> void:

@@ -16,11 +16,11 @@ namespace pugo::core {
 
 using Sha256Digest = std::array<std::uint8_t, 32>;
 
-[[nodiscard]] Sha256Digest sha256(std::span<const std::uint8_t> bytes) noexcept;
+[[nodiscard]] Sha256Digest Sha256(std::span<const std::uint8_t> bytes) noexcept;
 
 // Lowercase hexadecimal, 64 characters.
-[[nodiscard]] std::string to_hex(const Sha256Digest &digest);
+[[nodiscard]] std::string ToHex(const Sha256Digest& digest);
 
-} // namespace pugo::core
+}  // namespace pugo::core
 
-#endif // PUGO_CORE_SHA256_HPP
+#endif  // PUGO_CORE_SHA256_HPP

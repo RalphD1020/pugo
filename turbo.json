@@ -8,6 +8,9 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
       "env": [
+        "APP_ENV",
+        "SERVICE_MODE",
+        "VERCEL_TARGET_ENV",
         "STATIC_EXPORT",
         "NEXT_PUBLIC_PLAY_URL",
         "NEXT_PUBLIC_LOCAL_PLAY_URL",
@@ -20,6 +23,9 @@
       "dependsOn": ["^build"],
       "outputs": ["out/**"],
       "env": [
+        "APP_ENV",
+        "SERVICE_MODE",
+        "VERCEL_TARGET_ENV",
         "STATIC_EXPORT",
         "NEXT_PUBLIC_PLAY_URL",
         "NEXT_PUBLIC_LOCAL_PLAY_URL",
@@ -47,6 +53,9 @@
       "outputs": ["coverage/**"]
     },
     "test:tooling": {
+      "cache": false
+    },
+    "coverage:gdscript": {
       "cache": false
     },
     "format": {

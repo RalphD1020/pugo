@@ -74,13 +74,17 @@ function parseDestination(
   options: { readonly allowHttp: boolean; readonly allowPath: boolean },
 ): Destination {
   const href = value?.trim() ?? "";
-  if (href === "" || href === SitePath.play) return UNCONFIGURED;
+  if (href === "" || href === SitePath.play) {
+    return UNCONFIGURED;
+  }
   if (href.startsWith("/")) {
     return options.allowPath && !href.startsWith("//")
       ? { status: "configured", href }
       : UNCONFIGURED;
   }
-  if (!URL.canParse(href)) return UNCONFIGURED;
+  if (!URL.canParse(href)) {
+    return UNCONFIGURED;
+  }
   const url = new URL(href);
   const allowed =
     url.protocol === "https:" ||

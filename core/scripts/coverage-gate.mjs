@@ -18,7 +18,11 @@ function repoPath(filename, root) {
   return relative(root, filename).replaceAll("\\", "/");
 }
 
-export function evaluateCoverage(report, inventory, root) {
+/**
+ * `product` selects the first-party files gated even when absent from the
+ * inventory (the core by default; the GDExtension bridge passes its own).
+ */
+export function evaluateCoverage(report, inventory, root, product = PRODUCT) {
   const problems = [];
   const files = report?.data?.[0]?.files;
   if (!Array.isArray(files) || files.length === 0) {
@@ -35,7 +39,7 @@ export function evaluateCoverage(report, inventory, root) {
   const checked = [
     ...new Set([
       ...inventory,
-      ...[...byPath.keys()].filter((p) => PRODUCT.test(p)),
+      ...[...byPath.keys()].filter((p) => product.test(p)),
     ]),
   ];
   for (const path of checked) {

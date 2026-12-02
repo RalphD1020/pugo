@@ -31,6 +31,14 @@ function isGodotBacked(script) {
   return typeof script === "string" && /godot/i.test(script);
 }
 
+/** A real formatter: clang-format for the bridge or gdformat for GDScript. */
+function isRealFormatter(script) {
+  return (
+    typeof script === "string" &&
+    /native\.mjs format|gdformat|gdscript-style\.mjs/.test(script)
+  );
+}
+
 function isGodotWebServe(script) {
   return (
     typeof script === "string" && /serve-web|dist\/game\/web/i.test(script)
@@ -288,6 +296,9 @@ for (const name of OPTIONAL_GODOT_SCRIPTS) {
     !isGodotBacked(gameScripts[name])
   ) {
     if (name === "dev" && isGodotWebServe(gameScripts[name])) {
+      continue;
+    }
+    if (name.startsWith("format") && isRealFormatter(gameScripts[name])) {
       continue;
     }
     fail(

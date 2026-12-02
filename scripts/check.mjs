@@ -18,10 +18,40 @@ import {
   parsePugoResult,
   resolvePnpm,
 } from "./godot-bin.mjs";
+import { REQUIRED_CHECKS } from "./check-manifest.mjs";
 import { ROOT, writeReport } from "./reports.mjs";
 
 const GAME = join(ROOT, "game");
 const PNPM = resolvePnpm();
+
+/** `{ revision, dirty }`: the base commit and whether the tree has changes. */
+function gitIdentity() {
+  const rev = spawnSync("git", ["rev-parse", "HEAD"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  const status = spawnSync("git", ["status", "--porcelain"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  const changes = (status.stdout ?? "").split(/\r?\n/).filter(Boolean);
+  return {
+    revision: (rev.stdout ?? "").trim() || "unknown",
+    dirty: changes.length > 0,
+    dirtyFiles: changes.length,
+  };
+}
+
+/**
+ * Whether a step that is supposed to run tests actually did. A gate that
+ * discovers zero tests is a failure, not a pass (ENG-HARNESS-001).
+ */
+function ranNoTests(step) {
+  if (!step.name.includes("Tooling")) return false;
+  const passed = /# pass (\d+)/.exec(step.text);
+  const total = /# tests (\d+)/.exec(step.text);
+  return !passed || Number(total?.[1] ?? 0) === 0 || Number(passed[1]) === 0;
+}
 
 function nowId() {
   return new Date().toISOString().replace(/[:.]/g, "-");
@@ -69,6 +99,9 @@ function classify(step) {
   if (pugo != null && godotHarnessFailed(pugo)) {
     ok = false;
   }
+  if (ranNoTests({ ...step, issues, pugo })) {
+    ok = false;
+  }
   return { ...step, ok, issues, pugo };
 }
 
@@ -100,6 +133,7 @@ function likelyCategory(step) {
 }
 
 const runId = nowId();
+const git = gitIdentity();
 const logDir = join(ROOT, ".reports", "logs", runId);
 mkdirSync(logDir, { recursive: true });
 const started = Date.now();
@@ -165,6 +199,7 @@ const plan = [
   ["Architecture", PNPM.command, [...PNPM.prefix, "arch:check"], ROOT],
   ["Integrity", PNPM.command, [...PNPM.prefix, "integrity:check"], ROOT],
   ["Security", PNPM.command, [...PNPM.prefix, "security:check"], ROOT],
+  ["CI workflows", PNPM.command, [...PNPM.prefix, "ci:check"], ROOT],
   [
     "Tooling / harness gate",
     PNPM.command,
@@ -172,6 +207,14 @@ const plan = [
     ROOT,
   ],
 ];
+
+const planned = [steps[0]?.name, ...plan.map(([name]) => name)];
+if (JSON.stringify(planned) !== JSON.stringify(REQUIRED_CHECKS)) {
+  console.error(
+    `check plan ${JSON.stringify(planned)} differs from scripts/check-manifest.mjs`,
+  );
+  process.exit(1);
+}
 
 let failedName = null;
 if (!steps[0]?.ok) {
@@ -206,6 +249,7 @@ const markdownLines = [
   `Duration: ${duration}s`,
   "",
   "Environment",
+  `- Git revision: ${git.revision}${git.dirty ? ` (dirty: ${git.dirtyFiles} file(s))` : " (clean)"}`,
   `- Node: ${process.version}`,
   `- pnpm: ${PNPM.command} ${PNPM.prefix.join(" ")}`.trim(),
   `- Godot expected: ${EXPECTED_GODOT_VERSION}`,
@@ -213,6 +257,7 @@ const markdownLines = [
   `- Godot source: ${godotInfo?.source ?? "none"}`,
   `- Godot binary: ${godotInfo?.binary ?? "none"}`,
   `- Renderer: Compatibility`,
+  `- Scope: non-artifact static/load/tooling gate (no behavior suites, no artifacts)`,
   "",
   "## Summary",
   "",
@@ -281,17 +326,27 @@ markdownLines.push("", `FINAL: ${ok ? "PASS" : "FAIL"}`, "");
 const report = {
   result: ok ? "PASS" : "FAIL",
   runId,
+  generatedAt: new Date().toISOString(),
+  evidence: process.env.TURBO_FORCE === "true" ? "fresh" : "cached",
   durationSec: Number(duration),
   environment: {
     node: process.version,
     godot: godotInfo,
     renderer: "Compatibility",
   },
+  git,
+  scope: failedName ? "partial (stopped at first failure)" : "complete",
   steps: steps.map((step) => ({
     name: step.name,
     ok: step.ok,
     status: step.status,
     durationMs: step.durationMs,
+    command: step.command,
+    evidence: join(
+      ".reports/logs",
+      runId,
+      `${stepSlug(step.name)}.log`,
+    ).replaceAll("\\", "/"),
     pugo: step.pugo,
     errors: step.issues.errors.length,
     warnings: step.issues.warnings.length,

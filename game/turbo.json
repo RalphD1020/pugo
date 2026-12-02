@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/core/src/**",
+        "$TURBO_ROOT$/core/include/**",
+        "$TURBO_ROOT$/core/CMakeLists.txt"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/core/src/**",
+        "$TURBO_ROOT$/core/include/**",
+        "$TURBO_ROOT$/core/CMakeLists.txt"
+      ]
+    }
+  }
+}

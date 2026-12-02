@@ -1,0 +1,109 @@
+# Pugo CI. Lanes call only pnpm scripts (the same commands as pre-commit and
+# local development), so flags cannot drift between CI and a developer machine.
+# Branch protection requires only `gate`, which always runs and fails if any
+# lane failed, was cancelled or was skipped (ENG-CI-001). Evidence is fresh:
+# TURBO_FORCE bypasses every task cache. See docs/reference/tooling.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  TURBO_FORCE: "true"
+
+jobs:
+  static:
+    name: static
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tools:ci
+      - run: pnpm tools:python
+      - run: pnpm ci:check
+      - run: pnpm secrets:check
+      - run: pnpm docs:check
+      - run: pnpm arch:check
+      - run: pnpm integrity:check
+      - run: pnpm security:check
+      - name: Web lint, typecheck, format and tests (100% coverage)
+        run: pnpm turbo run lint typecheck format:check test test:coverage --filter=@pugo/web
+      - name: Harness self-tests
+        run: pnpm turbo run test:tooling --filter=@pugo/harness
+
+  check:
+    name: check
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - name: Record job start
+        shell: pwsh
+        run: |
+          $started = (Get-Date).ToUniversalTime().ToString("o")
+          "PUGO_JOB_STARTED=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Static, load and tooling gate
+        run: pnpm check
+      - name: Require every manifest check, fresh and from this job
+        run: node scripts/ci-check.mjs check-report
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: check-reports
+          path: .reports/check
+          if-no-files-found: error
+
+  test:
+    name: test
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Behavior, coverage and native/Wasm parity
+        run: pnpm test
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: test-reports
+          path: |
+            .reports
+            core/build/coverage
+          if-no-files-found: error
+
+  gate:
+    name: gate
+    if: always()
+    needs: [static, check, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every lane succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

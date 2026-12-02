@@ -1,0 +1,15 @@
+# game/ — local rules
+
+Root rules apply ([AGENTS.md](../AGENTS.md)). Reference: [Godot conventions](../docs/reference/godot.md), [engineering standards](../docs/reference/engineering.md), [testing](../docs/reference/testing.md).
+
+- Official Godot GDScript style for 4.7.2: `snake_case` functions and variables, `_snake_case` private members, `PascalCase` classes and nodes, `CONSTANT_CASE` constants and enum values, tabs, the documented declaration order. Static types at function boundaries, signals and important state; every GDScript warning is an error and `@warning_ignore` is never used.
+- Godot presents committed state and collects input; it never decides gameplay (SIM-001, MOTION-001). Mechanical motion is projected from canonical state; `AnimationPlayer` for authored reactions, `Tween` for short transitions, one owner per animated property; animation and Tween callbacks never release, pay or complete anything.
+- No Project reset, restart or fresh-start control: run, pause, archive and Delete with confirmation (RUN-001); edits while running or paused once the core admits them (EDIT-001).
+- Lessons, challenges and cutscenes are configuration consumed by shared runners and the presentation director; never write a per-lesson GDScript controller, and never let a `.tscn`, animation or Tween callback complete an objective, grant Eggbucks or change mechanics (LESSON-001, NARRATIVE-001).
+- Device borders are derived presentation around visible mechanisms, never an opaque shell or collider (HOUSING-001). Turn/Push/Pass integration colors derive from port contracts and show only in Edit mode; Device input only in View + Running (LIVE-001).
+- One frame pipeline: input → application commands → core evaluation → bulk observations → presentation → rendering. A few coordinators apply changed-entity observations; no per-Part `_process`, no per-gear signals; retained drawing; one camera controller (Free, Follow Egg, Lock Mechanism, Lock Area) whose state never touches mechanics; presentation work limited to the visible region; never pause the run from a focus or window callback (SIM-001, RUN-001).
+- Gameplay will go through the `GameAuthority` port (planned for the E2E foundation milestone: local adapter first, hosted later); camera, editor previews and presentation stay local and never issue network calls (SERVER-001).
+- Camera, widget, catalog grouping, grid visibility, groups and Tidy previews are presentation; they never change the canonical trajectory or restrict a valid creation (KNOLL-001).
+- Conventional scenes, Resources, Control containers and signals; Autoloads only for application-wide services; no universal event bus; no Node per hidden Part. Read native state in batches, one packed array per stream per frame.
+- Application semantic colors and spacing come from `PugoPalette` and `PugoTheme` (UX-001); only the three registered sprites are raster art (ART-001).
+- Tests: every suite asserts fixture, perturbation, production call and contract (TEST-TRUTH-001); no release `assert()`; register new suites in `tests/suite_manifest.json`.

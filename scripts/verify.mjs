@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
 /**
- * check → test → build. Release/admin command.
+ * check → test → build. Release/admin command. Evidence is always fresh:
+ * TURBO_FORCE bypasses every task cache for this run and its children
+ * (ENG-CI-001); development commands may still use the cache.
  *
  * @see ../docs/reference/tooling.md
  */
@@ -11,6 +13,7 @@ import { join } from "node:path";
 import { resolvePnpm } from "./godot-bin.mjs";
 import { ROOT, runEchoed, writeReport } from "./reports.mjs";
 
+process.env.TURBO_FORCE = "true";
 const started = Date.now();
 const PNPM = resolvePnpm();
 
@@ -26,6 +29,9 @@ const readReport = (name) => {
 const checkOk = runNode("check.mjs");
 const testOk = checkOk ? runPnpm("test") : false;
 const buildOk = testOk ? runNode("build.mjs") : false;
+// No qualified GDScript coverage collector exists (COVERAGE-001), so verify
+// cannot pass; the gdcov diagnostic is unsupported and no gate runs it.
+const coverageQualified = false;
 const duration = ((Date.now() - started) / 1000).toFixed(2);
 const checkReport = readReport("check");
 const buildReport = readReport("build");
@@ -36,6 +42,7 @@ const markdown = [
   `CHECK: ${checkOk ? "PASS" : "FAIL"}`,
   `TEST: ${testOk ? "PASS" : checkOk ? "FAIL" : "SKIPPED"}`,
   `BUILD: ${buildOk ? "PASS" : testOk ? "FAIL" : "SKIPPED"}`,
+  "GDSCRIPT COVERAGE: BLOCKED (no qualified collector; see docs/reference/testing.md)",
   "",
   `Duration: ${duration}s`,
   checkReport?.environment?.godot
@@ -46,7 +53,7 @@ const markdown = [
   "Behavior: " + (testOk ? "verified" : "not verified"),
   "Artifacts: " + (buildOk ? "produced" : "not produced"),
   "",
-  `FINAL: ${checkOk && testOk && buildOk ? "PASS" : "FAIL"}`,
+  `FINAL: ${checkOk && testOk && buildOk && coverageQualified ? "PASS" : "FAIL"}`,
   "",
 ].join("\n");
 
@@ -61,4 +68,4 @@ writeReport(
   },
   markdown,
 );
-if (!checkOk || !testOk || !buildOk) process.exit(1);
+if (!checkOk || !testOk || !buildOk || !coverageQualified) process.exit(1);

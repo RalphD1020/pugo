@@ -41,6 +41,8 @@ if (tracked.status !== 0) {
 const files = tracked.stdout.split("\0").filter(Boolean);
 const pemBlock = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/;
 const awsKey = /AKIA[0-9A-Z]{16}/;
+const lockfileCredential =
+  /\/\/[^/\s:@]+:[^/\s@]+@|_authToken|npm_[A-Za-z0-9]{36}/;
 
 for (const file of files) {
   const name = basename(file);
@@ -52,7 +54,10 @@ for (const file of files) {
   if (name.endsWith(".pem")) {
     errors.push(`tracked PEM: ${normalized}`);
   }
-  if (name.startsWith(".env") && name !== ".env.example") {
+  if (
+    name.startsWith(".env") &&
+    ![".env.example", ".env.test"].includes(name)
+  ) {
     errors.push(`tracked env file: ${normalized}`);
   }
 
@@ -67,6 +72,11 @@ for (const file of files) {
   }
   if (awsKey.test(content)) {
     errors.push(`AWS access key pattern: ${normalized}`);
+  }
+  // The secrets scan skips the lockfile for its integrity hashes, so the
+  // credential shapes a registry URL could carry are checked here instead.
+  if (name === "pnpm-lock.yaml" && lockfileCredential.test(content)) {
+    errors.push(`credential in a lockfile URL or token: ${normalized}`);
   }
 }
 

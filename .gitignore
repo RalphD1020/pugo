@@ -81,6 +81,14 @@ tmp/
 
 # C++ core build trees (CMake presets write core/build/<preset>/)
 core/build/
+# Native bridge: pinned godot-cpp checkout (fetched by game/scripts/native.mjs),
+# its build trees, and the built libraries Godot loads from game/bin/
+game/native/godot-cpp/
+game/native/build/
+game/bin/
+# Clang source-based coverage profiles
+*.profraw
+*.profdata
 
 # Godot generated / import cache
 game/.godot/
@@ -94,3 +102,6 @@ export.cfg
 game/.mono/
 mono_crash.*.json
 *.tmp
+
+# Repo-local pinned Python tools (pnpm tools:python)
+.tools/

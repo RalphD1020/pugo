@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { existsSync, readFileSync } from "node:fs";
+import { resolveAppEnvironment } from "./src/config/environment";
 
 /**
  * Security headers for the site, plus the hosting contract for the staged
@@ -22,8 +23,8 @@ import { existsSync, readFileSync } from "node:fs";
  * it turns `/play` into a 404 instead of the page that explains where the
  * game is. Staging is a build-time fact, so it is read once, here.
  *
- * When `STATIC_EXPORT=true`, produces a static site (`out/`). `async
- * headers()` and `async redirects()` are unsupported by `output: 'export'`;
+ * When `STATIC_EXPORT=true`, produces a static site (`out/`). `headers()`
+ * and `redirects()` are unsupported by `output: 'export'`;
  * static hosts set their own headers and `PlayGateway` performs the hop in
  * the browser.
  *
@@ -33,6 +34,9 @@ import { existsSync, readFileSync } from "node:fs";
  * @see ../../docs/architecture/SECURITY.md
  * @see ../../docs/concepts/web.md
  */
+
+// Throws on an invalid environment or stub services in a hosted one (ENV-001).
+resolveAppEnvironment(process.env);
 
 const isStaticExport = process.env.STATIC_EXPORT === "true";
 
@@ -124,8 +128,8 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {
-        async headers() {
-          return [
+        headers() {
+          return Promise.resolve([
             { source: "/(.*)", headers: securityHeaders },
             { source: "/game/:path*", headers: gameHeaders },
             {
@@ -136,7 +140,7 @@ const nextConfig: NextConfig = {
               source: "/game/:path*.(wasm|pck|js|png|svg|webp|ogg|wav)",
               headers: [{ key: "Cache-Control", value: PAYLOAD_CACHE }],
             },
-          ];
+          ]);
         },
         /**
          * A redirect, not a rewrite. A rewrite keeps the address bar at
@@ -145,16 +149,18 @@ const nextConfig: NextConfig = {
          * the site policy, which refuses WebAssembly. The engine only boots
          * at its own URL. Temporary, because staging is a per-deploy fact.
          */
-        async redirects() {
-          return hasStagedGame
-            ? [
-                {
-                  source: SITE_PLAY_PATH,
-                  destination: HOSTED_PLAY_PATH,
-                  permanent: false,
-                },
-              ]
-            : [];
+        redirects() {
+          return Promise.resolve(
+            hasStagedGame
+              ? [
+                  {
+                    source: SITE_PLAY_PATH,
+                    destination: HOSTED_PLAY_PATH,
+                    permanent: false,
+                  },
+                ]
+              : [],
+          );
         },
       }),
 };

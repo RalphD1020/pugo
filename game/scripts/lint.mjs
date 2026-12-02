@@ -6,7 +6,7 @@
  * Rules:
  * - WEB-001 Compatibility renderer; GDScript warnings never downgraded.
  * - WEB-003/004 committed Web export preset is present and valid.
- * - ZERO-TOLERANCE-001 no @warning_ignore anywhere.
+ * - ZERO-TOLERANCE-001 no diagnostic-suppression marker in Godot sources.
  * - ART-001 the only raster images under game/ are the three registered
  *   sprites (Pugo, egg, marble); everything else is procedural Godot geometry.
  * - TEST-TRUTH-001 no release `assert()`, no vacuous or skipped assertions,
@@ -22,6 +22,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webExportPresetProblems } from "../../scripts/godot-bin.mjs";
+import { findSuppressions } from "../../scripts/suppression-tokens.mjs";
 
 const GAME_ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const SKIP_DIRS = new Set([".godot", "node_modules", "coverage"]);
@@ -38,6 +39,9 @@ function walk(dir, callback) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(entry.name)) continue;
     const full = join(dir, entry.name);
+    // Godot never imports a directory holding .gdignore (game/native: the C++
+    // bridge, its fetched godot-cpp and build trees), so its rules do not apply.
+    if (entry.isDirectory() && existsSync(join(full, ".gdignore"))) continue;
     if (entry.isDirectory()) walk(full, callback);
     else callback(full, entry.name);
   }
@@ -126,8 +130,8 @@ if (!existsSync(presetsPath)) {
 // --- ZERO-TOLERANCE-001 ------------------------------------------------------
 walk(GAME_ROOT, (full, name) => {
   if (!/\.(gd|tscn|tres)$/.test(name)) return;
-  if (readFileSync(full, "utf8").includes("@warning_ignore")) {
-    fail(`${relPath(full)} must not use @warning_ignore; fix the warning`);
+  for (const { marker, line } of findSuppressions(readFileSync(full, "utf8"))) {
+    fail(`${relPath(full)}:${line} must not use ${marker}; fix the warning`);
   }
 });
 

@@ -82,7 +82,9 @@ func assert_ne(actual: Variant, unexpected: Variant, message: String) -> void:
 func assert_near(actual: float, expected: float, tolerance: float, message: String) -> void:
 	assertion_count += 1
 	if not (absf(actual - expected) <= tolerance):
-		_fail("%s (got %s, expected %s ± %s)" % [message, str(actual), str(expected), str(tolerance)])
+		_fail(
+			"%s (got %s, expected %s ± %s)" % [message, str(actual), str(expected), str(tolerance)]
+		)
 
 
 func assert_between(actual: float, low: float, high: float, message: String) -> void:

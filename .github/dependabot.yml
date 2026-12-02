@@ -1,0 +1,10 @@
+# Reviewed update pull requests for the SHA-pinned GitHub Actions (Dependabot
+# keeps the commit pin and its version comment). Toolchain pins in
+# toolchain.json and Python hashes are updated deliberately, never automatically.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/setup-toolchain"]
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
